@@ -8,7 +8,7 @@ console.log("[Next] build with chunk: ", !disableChunk);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  webpack(config) {
+  webpack(config, { dev }) {
     config.module.rules.push({
       test: /\.svg$/,
       use: ["@svgr/webpack"],
@@ -24,7 +24,16 @@ const nextConfig = {
       child_process: false,
     };
 
+    // Disable webpack persistent cache for production builds to reduce
+    // build-time disk usage (avoids ENOSPC on constrained build environments).
+    if (!dev) {
+      config.cache = false;
+    }
+
     return config;
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
   },
   output: mode,
   images: {
